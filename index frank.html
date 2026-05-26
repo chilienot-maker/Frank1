@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Добродетели" />
+  <meta name="theme-color" content="#1a1508" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.svg" />
+  <title>Книга Добродетелей</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1a1508;
+      --gold: #c8a030;
+      --gold-light: #f0d070;
+      --gold-dim: #806030;
+      --gold-faint: rgba(200,160,60,0.15);
+      --text: #e8d5a3;
+      --text-dim: #907040;
+      --text-faint: #504020;
+      --red: #e05030;
+      --green: #80c060;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--safe-bottom) + 64px);
+    }
+
+    /* Texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(180,140,60,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(100,60,10,0.1) 0%, transparent 55%);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(26,21,8,0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,160,60,0.25);
+      padding: 14px 20px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-title { font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold-light); letter-spacing: 0.5px; }
+    .header-sub { font-size: 10px; color: var(--gold-dim); letter-spacing: 3px; text-transform: uppercase; margin-top: 2px; }
+    .purity-badge {
+      text-align: center;
+      background: var(--gold-faint);
+      border: 1px solid rgba(200,160,60,0.25);
+      border-radius: 6px; padding: 6px 14px;
+    }
+    .purity-num { font-size: 26px; font-weight: 600; line-height: 1; font-family: 'Cinzel', serif; }
+    .purity-label { font-size: 9px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; margin-top: 2px; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; border-bottom: 1px solid rgba(200,160,60,0.15);
+      position: sticky; top: 69px; z-index: 99;
+      background: rgba(26,21,8,0.95);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .tab {
+      flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
+      color: var(--gold-dim); font-family: 'Cinzel', serif; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase; padding: 12px 8px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .tab.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+    /* ── CONTENT ── */
+    .content { padding: 16px; position: relative; z-index: 1; }
+
+    /* ── FOCUS BADGE ── */
+    .focus-badge {
+      background: var(--gold-faint);
+      border: 1px solid rgba(200,160,60,0.25);
+      border-radius: 6px; padding: 10px 14px; margin-bottom: 16px;
+    }
+    .focus-label { font-size: 9px; letter-spacing: 3px; color: var(--gold-dim); text-transform: uppercase; }
+    .focus-name { font-size: 17px; color: var(--gold-light); font-weight: 600; margin-top: 2px; }
+    .focus-desc { font-size: 12px; color: var(--text-dim); font-style: italic; margin-top: 3px; line-height: 1.4; }
+
+    /* ── VIRTUE ROW ── */
+    .virtue-row {
+      border-bottom: 1px solid rgba(200,160,60,0.08);
+      padding: 10px 0;
+      transition: background 0.15s;
+    }
+    .virtue-row.focus-row { background: rgba(200,160,60,0.06); border-radius: 6px; padding: 10px 8px; margin: 0 -8px; }
+    .virtue-top { display: flex; align-items: center; gap: 10px; }
+    .virtue-num { font-size: 11px; color: var(--text-faint); width: 18px; text-align: right; flex-shrink: 0; }
+    .virtue-info { flex: 1; min-width: 0; cursor: pointer; }
+    .virtue-name { font-size: 15px; color: #c8a868; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .virtue-row.focus-row .virtue-name { color: var(--gold-light); font-weight: 600; }
+    .virtue-latin { font-size: 10px; color: var(--text-faint); font-style: italic; }
+    .virtue-score { font-size: 13px; font-weight: 600; width: 20px; text-align: center; flex-shrink: 0; }
+
+    /* ── DAYS GRID ── */
+    .days-grid { display: flex; gap: 4px; margin-top: 8px; margin-left: 28px; }
+    .day-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .day-label { font-size: 9px; color: var(--text-faint); letter-spacing: 0.5px; }
+    .day-btn {
+      width: 100%; aspect-ratio: 1;
+      max-width: 38px; max-height: 38px;
+      border-radius: 4px;
+      border: 1px solid rgba(200,160,60,0.18);
+      background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: all 0.15s;
+      -webkit-user-select: none; user-select: none;
+    }
+    .day-btn.marked {
+      background: rgba(220,80,40,0.18);
+      border-color: rgba(220,80,40,0.5);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+    /* ── EXPANDED DESC ── */
+    .virtue-expanded {
+      margin-left: 28px; margin-top: 8px;
+      border-left: 2px solid rgba(200,160,60,0.25);
+      padding-left: 10px; font-size: 12px; color: var(--text-dim);
+      font-style: italic; line-height: 1.5;
+    }
+    .virtue-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-small {
+      font-size: 10px; border-radius: 3px; padding: 5px 12px;
+      cursor: pointer; font-family: inherit; letter-spacing: 1px;
+      text-transform: uppercase; border: 1px solid; transition: all 0.15s;
+    }
+    .btn-focus { background: var(--gold-faint); border-color: rgba(200,160,60,0.35); color: var(--gold); }
+    .btn-del { background: rgba(200,60,30,0.08); border-color: rgba(200,60,30,0.25); color: #c05030; }
+
+    /* ── ADD VIRTUE ── */
+    .add-trigger {
+      width: 100%; margin-top: 16px;
+      background: none; border: 1px dashed rgba(200,160,60,0.22);
+      color: var(--gold-dim); padding: 12px; cursor: pointer;
+      font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; border-radius: 6px; transition: all 0.2s;
+    }
+    .add-form { margin-top: 16px; border: 1px solid rgba(200,160,60,0.22); border-radius: 6px; padding: 14px; }
+    .add-form input {
+      width: 100%; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(200,160,60,0.2); color: var(--text);
+      padding: 10px 12px; font-family: inherit; font-size: 15px;
+      border-radius: 4px; outline: none; margin-bottom: 10px;
+    }
+    .add-form input::placeholder { color: var(--text-faint); }
+    .add-btns { display: flex; gap: 8px; }
+    .btn-add { background: var(--gold-faint); border: 1px solid rgba(200,160,60,0.3); color: var(--gold-light); padding: 10px 20px; border-radius: 4px; cursor: pointer; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 1px; }
+    .btn-cancel { background: none; border: 1px solid rgba(200,160,60,0.15); color: var(--gold-dim); padding: 10px 16px; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 12px; }
+
+    /* ── STATS VIEW ── */
+    .stats-quote { font-style: italic; color: var(--text-dim); font-size: 13px; margin-bottom: 20px; line-height: 1.6; border-left: 2px solid rgba(200,160,60,0.3); padding-left: 12px; }
+    .stat-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(200,160,60,0.08); border-radius: 6px; margin-bottom: 8px; }
+    .stat-name { width: 130px; font-size: 13px; color: #c8a868; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-bar-wrap { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .stat-bar { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+    .stat-pct { width: 36px; text-align: right; font-size: 12px; font-weight: 600; flex-shrink: 0; font-family: 'Cinzel', serif; }
+
+    .summary-box { margin-top: 24px; padding: 20px; border: 1px solid rgba(200,160,60,0.2); border-radius: 8px; text-align: center; }
+    .summary-num { font-size: 52px; font-family: 'Cinzel', serif; font-weight: 600; line-height: 1; }
+    .summary-verdict { font-size: 13px; color: var(--text-dim); font-style: italic; margin-top: 10px; line-height: 1.5; }
+    .summary-detail { font-size: 11px; color: var(--text-faint); margin-top: 12px; }
+
+    /* ── BOTTOM NAV (redundant, using tabs) ── */
+
+    /* ── LEGEND ── */
+    .legend { text-align: center; font-size: 11px; color: var(--text-faint); font-style: italic; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(200,160,60,0.08); }
+
+    /* hidden */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Книга Добродетелей</div>
+    <div class="header-sub">по методу Б. Франклина</div>
+  </div>
+  <div class="purity-badge">
+    <div class="purity-num" id="purity-num">—</div>
+    <div class="purity-label">Чистота</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('tracker')">Таблица</button>
+  <button class="tab" onclick="switchTab('stats')">Итоги</button>
+</div>
+
+<!-- TRACKER -->
+<div class="content" id="view-tracker">
+
+  <div class="focus-badge" id="focus-badge">
+    <div class="focus-label">Фокус недели</div>
+    <div class="focus-name" id="focus-name"></div>
+    <div class="focus-desc" id="focus-desc"></div>
+  </div>
+
+  <div id="virtues-list"></div>
+
+  <button class="add-trigger" id="add-trigger" onclick="toggleAddForm()">+ Добавить добродетель</button>
+  <div class="add-form hidden" id="add-form">
+    <input type="text" id="new-name" placeholder="Название добродетели" />
+    <input type="text" id="new-desc" placeholder="Краткое описание (необязательно)" />
+    <div class="add-btns">
+      <button class="btn-add" onclick="addVirtue()">Добавить</button>
+      <button class="btn-cancel" onclick="toggleAddForm()">Отмена</button>
+    </div>
+  </div>
+
+  <div class="legend">Точка = нарушение. Цель — чистая таблица.</div>
+</div>
+
+<!-- STATS -->
+<div class="content hidden" id="view-stats">
+  <div class="stats-quote">«Я твёрдо решил сделать попытку достичь нравственного совершенства» — Б. Франклин</div>
+  <div id="stats-list"></div>
+  <div class="summary-box">
+    <div class="summary-num" id="summary-num" style="color:#f0c040">—</div>
+    <div class="summary-verdict" id="summary-verdict"></div>
+    <div class="summary-detail" id="summary-detail"></div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+
+const DEFAULT_VIRTUES = [
+  { id:1, name:'Воздержанность', latin:'Temperantia', desc:'Ешь не до пресыщения, пей не до опьянения' },
+  { id:2, name:'Молчаливость',   latin:'Silentium',   desc:'Говори лишь то, что полезно тебе или другим' },
+  { id:3, name:'Порядок',        latin:'Ordo',        desc:'Всему своё место, всякому делу своё время' },
+  { id:4, name:'Решительность',  latin:'Resolutio',   desc:'Решай делать то, что должен, делай без промедления' },
+  { id:5, name:'Бережливость',   latin:'Frugalitas',  desc:'Трать деньги лишь на благо себе и другим' },
+  { id:6, name:'Трудолюбие',     latin:'Industria',   desc:'Не теряй времени; будь всегда занят полезным делом' },
+  { id:7, name:'Искренность',    latin:'Sinceritas',  desc:'Не прибегай к обману, думай справедливо' },
+  { id:8, name:'Справедливость', latin:'Iustitia',    desc:'Не причиняй вреда; выполняй свои обязательства' },
+  { id:9, name:'Умеренность',    latin:'Moderatio',   desc:'Избегай крайностей; сдерживай обиду' },
+  { id:10, name:'Чистоплотность',latin:'Munditia',    desc:'Следи за чистотой тела, одежды и жилища' },
+  { id:11, name:'Спокойствие',   latin:'Tranquillitas',desc:'Не тревожься о пустяках и неизбежном' },
+  { id:12, name:'Целомудрие',    latin:'Castitas',    desc:'Следи за здоровьем и репутацией' },
+  { id:13, name:'Скромность',    latin:'Humilitas',   desc:'Подражай Иисусу и Сократу' },
+];
+
+function getWeekKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const start = new Date(y, 0, 1);
+  const w = Math.ceil(((now - start) / 86400000 + start.getDay() + 1) / 7);
+  return `${y}-W${w}`;
+}
+
+let state = {
+  virtues: JSON.parse(localStorage.getItem('fr_virtues') || 'null') || DEFAULT_VIRTUES,
+  marks:   JSON.parse(localStorage.getItem('fr_marks')   || '{}'),
+  focus:   parseInt(localStorage.getItem('fr_focus')     || '0'),
+  expanded: null,
+  weekKey: getWeekKey(),
+};
+
+function save() {
+  localStorage.setItem('fr_virtues', JSON.stringify(state.virtues));
+  localStorage.setItem('fr_marks',   JSON.stringify(state.marks));
+  localStorage.setItem('fr_focus',   state.focus);
+}
+
+function getMark(vid, d) { return !!state.marks[`${state.weekKey}-${vid}-${d}`]; }
+function toggleMark(vid, d) {
+  const k = `${state.weekKey}-${vid}-${d}`;
+  state.marks[k] = !state.marks[k];
+  save(); render();
+}
+function getScore(vid) { return DAYS.filter((_,d) => getMark(vid,d)).length; }
+
+function totalStats() {
+  const total = state.virtues.length * 7;
+  const marks = state.virtues.reduce((s,v) => s + getScore(v.id), 0);
+  return { total, marks, purity: Math.round(((total - marks) / total) * 100) };
+}
+
+function scoreColor(pct) {
+  return pct > 70 ? 'var(--green)' : pct > 40 ? '#f0c040' : 'var(--red)';
+}
+
+function render() {
+  const { total, marks, purity } = totalStats();
+  const pEl = document.getElementById('purity-num');
+  pEl.textContent = purity + '%';
+  pEl.style.color = scoreColor(purity);
+
+  // Focus badge
+  const fv = state.virtues[state.focus] || state.virtues[0];
+  document.getElementById('focus-name').textContent = fv?.name || '';
+  document.getElementById('focus-desc').textContent = fv?.desc || '';
+
+  renderTracker();
+  renderStats(total, marks, purity);
+}
+
+function renderTracker() {
+  const list = document.getElementById('virtues-list');
+  list.innerHTML = '';
+
+  state.virtues.forEach((v, idx) => {
+    const isFocus = idx === state.focus;
+    const score = getScore(v.id);
+    const isExpanded = state.expanded === v.id;
+
+    const row = document.createElement('div');
+    row.className = 'virtue-row' + (isFocus ? ' focus-row' : '');
+
+    // Top line
+    const top = document.createElement('div');
+    top.className = 'virtue-top';
+
+    const num = document.createElement('div');
+    num.className = 'virtue-num';
+    num.textContent = idx + 1;
+
+    const info = document.createElement('div');
+    info.className = 'virtue-info';
+    info.innerHTML = `<div class="virtue-name">${v.name}</div>${v.latin ? `<div class="virtue-latin">${v.latin}</div>` : ''}`;
+    info.onclick = () => { state.expanded = isExpanded ? null : v.id; render(); };
+
+    const sc = document.createElement('div');
+    sc.className = 'virtue-score';
+    sc.textContent = score > 0 ? score : '✓';
+    sc.style.color = score === 0 ? 'var(--green)' : score <= 2 ? '#f0c040' : 'var(--red)';
+
+    top.append(num, info, sc);
+    row.appendChild(top);
+
+    // Days grid
+    const grid = document.createElement('div');
+    grid.className = 'days-grid';
+    DAYS.forEach((d, di) => {
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const lbl = document.createElement('div');
+      lbl.className = 'day-label';
+      lbl.textContent = d;
+      const btn = document.createElement('button');
+      btn.className = 'day-btn' + (getMark(v.id, di) ? ' marked' : '');
+      if (getMark(v.id, di)) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        btn.appendChild(dot);
+      }
+      btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMark(v.id, di); });
+      col.append(lbl, btn);
+      grid.appendChild(col);
+    });
+    row.appendChild(grid);
+
+    // Expanded
+    if (isExpanded) {
+      const exp = document.createElement('div');
+      exp.className = 'virtue-expanded';
+      exp.textContent = v.desc || 'Нет описания.';
+      const acts = document.createElement('div');
+      acts.className = 'virtue-actions';
+      if (!isFocus) {
+        const bf = document.createElement('button');
+        bf.className = 'btn-small btn-focus';
+        bf.textContent = 'Сделать фокусом';
+        bf.onclick = () => { state.focus = idx; save(); render(); };
+        acts.appendChild(bf);
+      }
+      if (state.virtues.length > 1) {
+        const bd = document.createElement('button');
+        bd.className = 'btn-small btn-del';
+        bd.textContent = 'Удалить';
+        bd.onclick = () => {
+          state.virtues = state.virtues.filter(x => x.id !== v.id);
+          if (state.focus >= state.virtues.length) state.focus = 0;
+          state.expanded = null;
+          save(); render();
+        };
+        acts.appendChild(bd);
+      }
+      exp.appendChild(acts);
+      row.appendChild(exp);
+    }
+
+    list.appendChild(row);
+  });
+}
+
+function renderStats(total, marks, purity) {
+  const list = document.getElementById('stats-list');
+  list.innerHTML = '';
+  state.virtues.forEach(v => {
+    const score = getScore(v.id);
+    const clean = 7 - score;
+    const pct = Math.round((clean / 7) * 100);
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    row.innerHTML = `
+      <div class="stat-name">${v.name}</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:${pct}%;background:${scoreColor(pct)}"></div></div>
+      <div class="stat-pct" style="color:${scoreColor(pct)}">${pct}%</div>
+    `;
+    list.appendChild(row);
+  });
+
+  const sn = document.getElementById('summary-num');
+  sn.textContent = purity + '%';
+  sn.style.color = scoreColor(purity);
+
+  const verdicts = [
+    [100, 'Совершенство. Но не стоит гордиться — завтра новая неделя.'],
+    [80,  'Достойный результат. Франклин был бы доволен.'],
+    [60,  'Хороший прогресс. Стремись к большему.'],
+    [40,  'Есть над чем работать. Не сдавайся.'],
+    [0,   'Тяжёлая неделя. Начни завтра заново.'],
+  ];
+  document.getElementById('summary-verdict').textContent = verdicts.find(([t]) => purity >= t)?.[1] || '';
+  document.getElementById('summary-detail').textContent = `Нарушений: ${marks} из ${total} возможных`;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['tracker','stats'][i] === tab));
+  document.getElementById('view-tracker').classList.toggle('hidden', tab !== 'tracker');
+  document.getElementById('view-stats').classList.toggle('hidden', tab !== 'stats');
+}
+
+function toggleAddForm() {
+  const f = document.getElementById('add-form');
+  const t = document.getElementById('add-trigger');
+  f.classList.toggle('hidden');
+  t.classList.toggle('hidden');
+}
+
+function addVirtue() {
+  const name = document.getElementById('new-name').value.trim();
+  if (!name) return;
+  const desc = document.getElementById('new-desc').value.trim();
+  state.virtues.push({ id: Date.now(), name, latin: '', desc });
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-desc').value = '';
+  toggleAddForm();
+  save(); render();
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" fill="#1a1508"/>
+  <rect x="8" y="8" width="176" height="176" rx="24" fill="#1a1508"/>
+  <rect x="16" y="16" width="160" height="160" rx="20" fill="none" stroke="#c8a030" stroke-width="2" opacity="0.6"/>
+  <!-- Book shape -->
+  <rect x="52" y="38" width="88" height="116" rx="4" fill="none" stroke="#c8a030" stroke-width="2"/>
+  <rect x="56" y="42" width="80" height="108" rx="2" fill="rgba(200,160,60,0.06)"/>
+  <!-- Spine line -->
+  <line x1="72" y1="42" x2="72" y2="150" stroke="#c8a030" stroke-width="1" opacity="0.4"/>
+  <!-- Lines (text rows) -->
+  <line x1="80" y1="60" x2="128" y2="60" stroke="#c8a030" stroke-width="1.5" opacity="0.7"/>
+  <line x1="80" y1="72" x2="128" y2="72" stroke="#c8a030" stroke-width="1" opacity="0.4"/>
+  <line x1="80" y1="84" x2="128" y2="84" stroke="#c8a030" stroke-width="1" opacity="0.4"/>
+  <line x1="80" y1="96" x2="128" y2="96" stroke="#c8a030" stroke-width="1" opacity="0.4"/>
+  <line x1="80" y1="108" x2="116" y2="108" stroke="#c8a030" stroke-width="1" opacity="0.4"/>
+  <!-- Dots -->
+  <circle cx="90" cy="72" r="3" fill="#e05030" opacity="0.8"/>
+  <circle cx="103" cy="84" r="3" fill="#e05030" opacity="0.8"/>
+  <circle cx="96" cy="96" r="3" fill="#e05030" opacity="0.5"/>
+  <!-- B.F. monogram -->
+  <text x="96" y="146" font-family="Georgia, serif" font-size="14" fill="#c8a030" text-anchor="middle" opacity="0.8">B.F.</text>
+</svg>
